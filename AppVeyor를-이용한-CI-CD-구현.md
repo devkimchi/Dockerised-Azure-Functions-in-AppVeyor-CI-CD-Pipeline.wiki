@@ -27,13 +27,18 @@ cliPassword="[패스워드]"
 az ad sp create-for-rbac -n [서비스 어카운트 이름] -p $cliPassword
 ```
 
+서비스 어카운트 생성후 화면에 표시되는 내용 중 `name`, `password`, `tenant` 값을 메모해 놓습니다.
+
+![](images/06-building-ci-cd-pipeline-on-appveyor-02.png)
+
+
 이제 다시 서비스 어카운트로 로그인 합니다.
 
 ```bash
 az login --service-principal \
     -u http://[서비스 어카운트 이름] \
     -p $cliPassword \
-    -t [애저 테넌트 이름].onmicrosoft.com
+    -t [애저 테넌트 ID]
 ```
 
 
@@ -41,13 +46,13 @@ az login --service-principal \
 
 AppVeyor에 GitHub의 계정을 통해 로그인할 수 있습니다. 로그인 후, 현재 실습하는 리포지토리를 선택해 CI/CD 프로젝트를 생성합니다.
 
-![](images/06-building-ci-cd-pipeline-on-appveyor-02.png)
-
 ![](images/06-building-ci-cd-pipeline-on-appveyor-03.png)
+
+![](images/06-building-ci-cd-pipeline-on-appveyor-04.png)
 
 프로젝트 생성 후 설정 화면의 환경 설정 탭에서 빌드 워커 이미지를 우분투로 선택하고 환경 변수를 아래와 같이 설정합니다.
 
-![](images/06-building-ci-cd-pipeline-on-appveyor-04-ko.png)
+![](images/06-building-ci-cd-pipeline-on-appveyor-05-ko.png)
 
 
 ## CI/CD 준비 #
@@ -72,7 +77,7 @@ build_script:
 deploy_script:
 - sh: docker login -u $docker_account -p $docker_password
 - sh: docker push $docker_account/function_app
-- sh: az login --service-principal -u $azure_account -p $azure_password -t $azure_tenant.onmicrosoft.com
+- sh: az login --service-principal -u $azure_account -p $azure_password -t $azure_tenant
 - sh: az group deployment create -g $azure_resource_group -n AppVeyor --template-file src/ResourceGroup/azuredeploy.json --parameters @src/ResourceGroup/azuredeploy.parameters.json --parameters storageAccountName=$storage_account_name appServicePlanName=$app_service_plan_name functionAppName=$function_app_name functionAppDockerCustomImageName=$docker_account/function_app
 ```
 
@@ -83,4 +88,4 @@ deploy_script:
 
 앞서 커밋한 결과를 원격 깃헙 리포지토리로 푸시합니다. AppVeyor에서 자동으로 변경사항을 발견하고 CI/CD 파이프라인을 가동시키는 것을 확인합니다. 모든 CI/CD 프로세스가 끝난 후 애저 펑션 앱이 제대로 생성되어 돌아가는지 확인합니다.
 
-![](images/06-building-ci-cd-pipeline-on-appveyor-05.png)
+![](images/06-building-ci-cd-pipeline-on-appveyor-06.png)
